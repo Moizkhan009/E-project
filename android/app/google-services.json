@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "16841844788",
+    "project_id": "sustainable-living-app-5c98b",
+    "storage_bucket": "sustainable-living-app-5c98b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16841844788:android:87a21bef8e90410d0f8261",
+        "android_client_info": {
+          "package_name": "com.example.sustainable_living_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3d3kI96phzIKkUbzNXQ4zLPf1hhOLnFQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16841844788:android:b10ff82306d402ad0f8261",
+        "android_client_info": {
+          "package_name": "com.example.sustainable_living_guide"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3d3kI96phzIKkUbzNXQ4zLPf1hhOLnFQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
