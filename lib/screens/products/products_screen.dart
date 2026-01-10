@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../constants/colors.dart';
 import '../../constants/text_styles.dart';
 import '../../models/product_model.dart';
@@ -59,98 +58,144 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
-      appBar: AppBar(
-        title: const Text('Eco-Friendly Products'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: () => _showFilterSheet(),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Search Bar
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: TextField(
-              controller: searchController,
-              decoration: InputDecoration(
-                hintText: 'Search products...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          searchController.clear();
-                          _searchProducts('');
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: AppColors.backgroundLight,
-              ),
-              onChanged: _searchProducts,
-            ),
-          ),
-
-          // Category Chips
-          Container(
-            height: 60,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            color: Colors.white,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+      backgroundColor: AppColors.background,
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          _buildModernAppBar(),
+          
+          SliverToBoxAdapter(
+            child: Column(
               children: [
-                _buildCategoryChip('All'),
-                ...ProductCategory.all.map((cat) => _buildCategoryChip(cat)),
+                _buildSearchBar(),
+                _buildCategoryChips(),
               ],
             ),
           ),
-
-          // Products Grid
-          Expanded(
-            child: filteredProducts.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.shopping_bag_outlined,
-                          size: 64,
-                          color: AppColors.grayMedium,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No products found',
-                          style: AppTextStyles.h5.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.all(16),
+          
+          filteredProducts.isEmpty
+              ? SliverFillRemaining(
+                  child: _buildEmptyState(),
+                )
+              : SliverPadding(
+                  padding: const EdgeInsets.all(20),
+                  sliver: SliverGrid(
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      childAspectRatio: 0.75,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.7,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
                     ),
-                    itemCount: filteredProducts.length,
-                    itemBuilder: (context, index) {
-                      return _buildProductCard(filteredProducts[index]);
-                    },
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        return _buildModernProductCard(filteredProducts[index]);
+                      },
+                      childCount: filteredProducts.length,
+                    ),
                   ),
+                ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModernAppBar() {
+    return SliverAppBar(
+      expandedHeight: 140,
+      floating: false,
+      pinned: true,
+      backgroundColor: AppColors.primary,
+      flexibleSpace: FlexibleSpaceBar(
+        title: Text(
+          'Eco Products',
+          style: AppTextStyles.h4.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
           ),
+        ),
+        background: Container(
+          decoration: const BoxDecoration(
+            gradient: AppColors.primaryGradient,
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -50,
+                top: -50,
+                child: Container(
+                  width: 200,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.1),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.filter_list, color: Colors.white),
+          onPressed: () => _showFilterSheet(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Container(
+      margin: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadowLight,
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: searchController,
+        onChanged: _searchProducts,
+        style: AppTextStyles.bodyMedium,
+        decoration: InputDecoration(
+          hintText: 'Search eco-friendly products...',
+          hintStyle: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.gray400,
+          ),
+          prefixIcon: Icon(Icons.search, color: AppColors.primary),
+          suffixIcon: searchController.text.isNotEmpty
+              ? IconButton(
+                  icon: Icon(Icons.clear, color: AppColors.gray400),
+                  onPressed: () {
+                    searchController.clear();
+                    _searchProducts('');
+                  },
+                )
+              : null,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 16,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips() {
+    return SizedBox(
+      height: 50,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          _buildCategoryChip('All'),
+          ...ProductCategory.all.map((cat) => _buildCategoryChip(cat)),
         ],
       ),
     );
@@ -158,57 +203,105 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   Widget _buildCategoryChip(String category) {
     final isSelected = selectedCategory == category;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        selected: isSelected,
-        label: Text(category),
-        onSelected: (selected) => _filterProducts(category),
-        selectedColor: AppColors.primaryGreen,
-        checkmarkColor: Colors.white,
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : AppColors.textPrimary,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+    return GestureDetector(
+      onTap: () => _filterProducts(category),
+      child: Container(
+        margin: const EdgeInsets.only(right: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: isSelected ? AppColors.primaryGradient : null,
+          color: isSelected ? null : AppColors.surface,
+          borderRadius: BorderRadius.circular(25),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.3),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
-        backgroundColor: AppColors.backgroundLight,
+        child: Text(
+          category,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: isSelected ? Colors.white : AppColors.textPrimary,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildProductCard(Product product) {
+  Widget _buildModernProductCard(Product product) {
     return GestureDetector(
       onTap: () => _showProductDetails(product),
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadowLight,
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Product Image
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(16),
+            Container(
+              height: 140,
+              decoration: BoxDecoration(
+                color: AppColors.gray100,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
               ),
-              child: Container(
-                height: 140,
-                width: double.infinity,
-                color: AppColors.grayLight,
-                child: CachedNetworkImage(
-                  imageUrl: product.imageUrl,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryGreen,
+              child: Stack(
+                children: [
+                  Center(
+                    child: Icon(
+                      Icons.eco,
+                      size: 60,
+                      color: AppColors.primary.withOpacity(0.3),
                     ),
                   ),
-                  errorWidget: (context, url, error) => Icon(
-                    Icons.eco,
-                    size: 48,
-                    color: AppColors.primaryGreen,
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.success,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.eco,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${product.carbonSaved} kg',
+                            style: AppTextStyles.caption.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
 
@@ -219,7 +312,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Name
                     Text(
                       product.name,
                       style: AppTextStyles.bodyMedium.copyWith(
@@ -228,37 +320,31 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-
                     const Spacer(),
-
-                    // Carbon Saved
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(
-                          Icons.eco,
-                          size: 14,
-                          color: AppColors.success,
-                        ),
-                        const SizedBox(width: 4),
                         Text(
-                          '${product.carbonSaved} kg CO₂',
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.success,
-                            fontWeight: FontWeight.w600,
+                          '\$${product.price.toStringAsFixed(2)}',
+                          style: AppTextStyles.h5.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            gradient: AppColors.primaryGradient,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_forward,
+                            color: Colors.white,
+                            size: 18,
                           ),
                         ),
                       ],
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    // Price
-                    Text(
-                      '\$${product.price.toStringAsFixed(2)}',
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: AppColors.primaryGreen,
-                        fontWeight: FontWeight.bold,
-                      ),
                     ),
                   ],
                 ),
@@ -270,26 +356,62 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              color: AppColors.gray200,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.shopping_bag_outlined,
+              size: 50,
+              color: AppColors.gray400,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'No products found',
+            style: AppTextStyles.h5.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Try adjusting your filters',
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showProductDetails(Product product) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.8,
+        height: MediaQuery.of(context).size.height * 0.85,
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           children: [
-            // Handle
             Container(
               margin: const EdgeInsets.only(top: 12),
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.grayMedium,
+                color: AppColors.gray300,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -300,21 +422,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        height: 200,
-                        width: double.infinity,
-                        color: AppColors.grayLight,
-                        child: CachedNetworkImage(
-                          imageUrl: product.imageUrl,
-                          fit: BoxFit.cover,
-                          errorWidget: (context, url, error) => Icon(
-                            Icons.eco,
-                            size: 80,
-                            color: AppColors.primaryGreen,
-                          ),
+                    // Image Placeholder
+                    Container(
+                      height: 200,
+                      decoration: BoxDecoration(
+                        color: AppColors.gray100,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.eco,
+                          size: 80,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -333,13 +452,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryGreen.withOpacity(0.1),
+                        color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         product.category,
                         style: AppTextStyles.caption.copyWith(
-                          color: AppColors.primaryGreen,
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -361,33 +480,34 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
                     // Carbon Impact
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: AppColors.success.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.eco,
-                            color: AppColors.success,
-                            size: 32,
+                            color: Colors.white,
+                            size: 40,
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 16),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'Carbon Saved',
-                                  style: AppTextStyles.bodySmall.copyWith(
-                                    color: AppColors.success,
+                                  style: AppTextStyles.bodyMedium.copyWith(
+                                    color: Colors.white,
                                   ),
                                 ),
                                 Text(
                                   '${product.carbonSaved} kg CO₂',
-                                  style: AppTextStyles.h4.copyWith(
-                                    color: AppColors.success,
+                                  style: AppTextStyles.h3.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
@@ -410,13 +530,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           return Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
-                              vertical: 6,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.accentBlue.withOpacity(0.1),
+                              color: AppColors.accent.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppColors.accentBlue,
+                                color: AppColors.accent,
                               ),
                             ),
                             child: Row(
@@ -425,13 +545,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 Icon(
                                   Icons.verified,
                                   size: 16,
-                                  color: AppColors.accentBlue,
+                                  color: AppColors.accent,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   cert,
                                   style: AppTextStyles.caption.copyWith(
-                                    color: AppColors.accentBlue,
+                                    color: AppColors.accent,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
@@ -442,42 +563,66 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       const SizedBox(height: 24),
                     ],
 
-                    // Price
+                    // Price & Buy Button
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Price', style: AppTextStyles.bodyMedium),
-                            Text(
-                              '\$${product.price.toStringAsFixed(2)}',
-                              style: AppTextStyles.h3.copyWith(
-                                color: AppColors.primaryGreen,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Price',
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
-                            ),
-                          ],
+                              Text(
+                                '\$${product.price.toStringAsFixed(2)}',
+                                style: AppTextStyles.h3.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final uri = Uri.parse(product.link);
-                            if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri);
-                            } else {
-                              Get.snackbar(
-                                'Error',
-                                'Could not open product link',
-                                backgroundColor: AppColors.danger,
-                                colorText: Colors.white,
-                              );
-                            }
-                          },
-                          icon: const Icon(Icons.shopping_cart),
-                          label: const Text('Buy Now'),
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 16,
+                        Expanded(
+                          child: Container(
+                            height: 56,
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withOpacity(0.4),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: ElevatedButton.icon(
+                              onPressed: () async {
+                                final uri = Uri.parse(product.link);
+                                if (await canLaunchUrl(uri)) {
+                                  await launchUrl(uri);
+                                } else {
+                                  Get.snackbar(
+                                    'Error',
+                                    'Could not open product link',
+                                    backgroundColor: AppColors.error,
+                                    colorText: Colors.white,
+                                  );
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              icon: const Icon(Icons.shopping_cart),
+                              label: const Text('Buy Now'),
                             ),
                           ),
                         ),
@@ -505,10 +650,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Filter Products', style: AppTextStyles.h4),
+            Text('Sort By', style: AppTextStyles.h4),
             const SizedBox(height: 24),
-            Text('Sort By', style: AppTextStyles.h5),
-            const SizedBox(height: 12),
             ListTile(
               title: const Text('Price: Low to High'),
               leading: Radio(value: 1, groupValue: 0, onChanged: (v) {}),
@@ -524,6 +667,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
+              height: 56,
               child: ElevatedButton(
                 onPressed: () => Get.back(),
                 child: const Text('Apply Filters'),

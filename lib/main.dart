@@ -42,11 +42,12 @@ class MyApp extends StatelessWidget {
       title: 'Sustainable Living Guide',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primaryColor: AppColors.primaryGreen,
-        scaffoldBackgroundColor: AppColors.backgroundLight,
+        // Use the existing colors from your AppColors class
+        primaryColor: AppColors.primary,
+        scaffoldBackgroundColor: AppColors.background,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primaryGreen,
-          primary: AppColors.primaryGreen,
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
           secondary: AppColors.accentOrange,
         ),
         useMaterial3: true,
@@ -55,24 +56,25 @@ class MyApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(
           elevation: 0,
           centerTitle: true,
-          backgroundColor: AppColors.primaryGreen,
+          backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textWhite,
           systemOverlayStyle: SystemUiOverlayStyle.light,
         ),
         
-        // Card Theme
-        cardTheme: CardThemeData(
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          color: AppColors.backgroundCard,
-        ),
+        // Card Theme - SIMPLE VERSION
+        // cardTheme: const CardTheme(
+        //   elevation: 4,
+        //   shape: RoundedRectangleBorder(
+        //     borderRadius: BorderRadius.all(Radius.circular(16)),
+        //   ),
+        //   color: AppColors.surface,
+        //   margin: EdgeInsets.all(4),
+        // ),
         
         // Elevated Button Theme
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryGreen,
+            backgroundColor: AppColors.primary,
             foregroundColor: AppColors.textWhite,
             elevation: 2,
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -85,31 +87,31 @@ class MyApp extends StatelessWidget {
         // Input Decoration Theme
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: AppColors.backgroundWhite,
+          fillColor: AppColors.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.grayLight),
+            borderSide: const BorderSide(color: AppColors.gray200),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.grayLight),
+            borderSide: const BorderSide(color: AppColors.gray200),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primaryGreen, width: 2),
+            borderSide: const BorderSide(color: AppColors.primary, width: 2),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.danger),
+            borderSide: const BorderSide(color: AppColors.error),
           ),
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         ),
         
         // Bottom Navigation Bar Theme
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: AppColors.backgroundWhite,
-          selectedItemColor: AppColors.primaryGreen,
-          unselectedItemColor: AppColors.grayMedium,
+          backgroundColor: AppColors.surface,
+          selectedItemColor: AppColors.primary,
+          unselectedItemColor: AppColors.gray500,
           type: BottomNavigationBarType.fixed,
           elevation: 8,
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../constants/colors.dart';
 import '../../constants/text_styles.dart';
 import '../../services/firebase_service.dart';
@@ -78,17 +79,24 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
         waste: wasteCarbon,
       );
 
+      // ✅ DEBUG: Print calculations
+      print('🧮 CALCULATIONS:');
+      print('   Transport: $transportCarbon kg');
+      print('   Energy: $energyCarbon kg');
+      print('   Food: $foodCarbon kg');
+      print('   Waste: $wasteCarbon kg');
+      print('   TOTAL: $totalCarbon kg');
+
       // Create carbon data
-      final carbonData = CarbonData(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        userId: FirebaseService.currentUserId!,
-        date: selectedDate,
-        transportationCarbon: transportCarbon,
-        energyCarbon: energyCarbon,
-        foodCarbon: foodCarbon,
-        wasteCarbon: wasteCarbon,
-        totalCarbon: totalCarbon,
-        activities: {
+      final carbonData = {
+        'userId': FirebaseService.currentUserId!,
+        'date': selectedDate.toIso8601String(),
+        'transportationCarbon': transportCarbon,
+        'energyCarbon': energyCarbon,
+        'foodCarbon': foodCarbon,
+        'wasteCarbon': wasteCarbon,
+        'totalCarbon': totalCarbon,
+        'activities': {
           'transport': {
             'mode': transportMode,
             'distance': transportDistance,
@@ -103,27 +111,60 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
             'recycled': wasteRecycled,
           },
         },
-      );
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+
+      // ✅ DEBUG: Print data before saving
+      print('📤 SAVING TO FIRESTORE:');
+      print('   User ID: ${FirebaseService.currentUserId}');
+      print('   Date: ${selectedDate.toIso8601String()}');
+      print('   Full Data:');
+      print('     userId: ${carbonData['userId']}');
+      print('     date: ${carbonData['date']}');
+      print('     totalCarbon: ${carbonData['totalCarbon']} kg');
 
       // Save to Firebase
-      await FirebaseService.addDocument(
-        collection: FirebaseService.carbonDataCollection,
-        data: carbonData.toMap(),
-      );
+      final docRef = await FirebaseService.firestore
+          .collection('carbon_data')
+          .add(carbonData);
 
-      Get.back(result: true);
+      // ✅ DEBUG: Print success
+      print('✅ SAVED SUCCESSFULLY!');
+      print('   Document ID: ${docRef.id}');
+      print('   Collection: carbon_data');
+      print('   UserId in doc: ${carbonData['userId']}');
+
+      // Show success message
       Get.snackbar(
         'Success',
         'Activity saved! Total: ${totalCarbon.toStringAsFixed(2)} kg CO₂',
         backgroundColor: AppColors.success,
         colorText: Colors.white,
+        icon: const Icon(Icons.check_circle, color: Colors.white),
+        snackPosition: SnackPosition.TOP,
+        margin: const EdgeInsets.all(20),
+        borderRadius: 12,
       );
+
+      // ✅ IMPORTANT: Wait 1 second then go back
+      await Future.delayed(const Duration(milliseconds: 500));
+      Get.back(result: true);
+
     } catch (e) {
+      // ✅ DEBUG: Print error
+      print('❌ ERROR SAVING:');
+      print('   Error: $e');
+      print('   Stack trace: ${e.toString()}');
+      
       Get.snackbar(
         'Error',
-        'Failed to save activity',
-        backgroundColor: AppColors.danger,
+        'Failed to save activity: $e',
+        backgroundColor: AppColors.error,
         colorText: Colors.white,
+        icon: const Icon(Icons.error, color: Colors.white),
+        snackPosition: SnackPosition.TOP,
+        margin: const EdgeInsets.all(20),
+        borderRadius: 12,
       );
     } finally {
       setState(() => isLoading = false);
@@ -165,39 +206,144 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
   }
 
   @override
-  Widget build(BuildContext context) {
+ Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Activity'),
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          tabs: const [
-            Tab(icon: Icon(Icons.directions_car), text: 'Transport'),
-            Tab(icon: Icon(Icons.bolt), text: 'Energy'),
-            Tab(icon: Icon(Icons.restaurant), text: 'Food'),
-            Tab(icon: Icon(Icons.delete), text: 'Waste'),
-          ],
-        ),
-      ),
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
-          // Date Selector
+          // Modern Custom AppBar
           Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: InkWell(
-              onTap: () => _selectDate(),
-              child: Row(
+            decoration: const BoxDecoration(
+              gradient: AppColors.primaryGradient,
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
                 children: [
-                  Icon(Icons.calendar_today, color: AppColors.primaryGreen),
-                  const SizedBox(width: 12),
-                  Text(
-                    DateFormat('MMM dd, yyyy').format(selectedDate),
-                    style: AppTextStyles.bodyMedium,
+                  // Header with back button and title
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    child: Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: IconButton(
+                            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                            onPressed: () => Get.back(),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Add Activity',
+                                style: AppTextStyles.h4.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                'Track your daily carbon footprint',
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: Colors.white.withOpacity(0.9),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
-                  Icon(Icons.arrow_drop_down, color: AppColors.grayMedium),
+                  
+                  // Date Selector
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: InkWell(
+                      onTap: () => _selectDate(),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.3),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.calendar_today,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Activity Date',
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: Colors.white.withOpacity(0.9),
+                                  ),
+                                ),
+                                Text(
+                                  DateFormat('EEEE, MMM dd, yyyy').format(selectedDate),
+                                  style: AppTextStyles.bodyMedium.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_drop_down,
+                            color: Colors.white.withOpacity(0.7),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                  // Modern Tab Bar
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: TabBar(
+                      controller: _tabController,
+                      indicator: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicatorPadding: const EdgeInsets.all(4),
+                      labelColor: AppColors.primary,
+                      unselectedLabelColor: Colors.white,
+                      labelStyle: AppTextStyles.bodySmall.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                      unselectedLabelStyle: AppTextStyles.bodySmall,
+                      tabs: [
+                        _buildModernTab(Icons.directions_car, 'Transport'),
+                        _buildModernTab(Icons.bolt, 'Energy'),
+                        _buildModernTab(Icons.restaurant, 'Food'),
+                        _buildModernTab(Icons.delete_outline, 'Waste'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -216,33 +362,81 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
             ),
           ),
 
-          // Save Button
+          // Modern Save Button
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.shadowLight,
-                  blurRadius: 10,
+                  color: AppColors.shadowMedium,
+                  blurRadius: 20,
                   offset: const Offset(0, -5),
                 ),
               ],
             ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
+            child: Container(
+              height: 60,
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.4),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
               child: ElevatedButton(
                 onPressed: isLoading ? null : _saveActivity,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 child: isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : Text('Save Activity', style: AppTextStyles.button),
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.check_circle, color: Colors.white),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Save Activity',
+                            style: AppTextStyles.h5.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModernTab(IconData icon, String label) {
+    return Tab(
+      height: 50,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 6),
+          Text(label),
         ],
       ),
     );
@@ -295,7 +489,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withOpacity(0.1),
+                color: AppColors.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -305,7 +499,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
                   Text(
                     '${_calculateTransportCarbon().toStringAsFixed(2)} kg',
                     style: AppTextStyles.h5.copyWith(
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -331,7 +525,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
       onSelected: (selected) {
         setState(() => transportMode = mode);
       },
-      selectedColor: AppColors.primaryGreen,
+      selectedColor: AppColors.primary,
       checkmarkColor: Colors.white,
       labelStyle: TextStyle(
         color: isSelected ? Colors.white : AppColors.textPrimary,
@@ -419,9 +613,9 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
           Text('Food Consumption (servings)', style: AppTextStyles.h5),
           const SizedBox(height: 16),
           
-          _buildFoodCounter('Meat', 'meat', Icons.fastfood, AppColors.danger),
+          _buildFoodCounter('Meat', 'meat', Icons.fastfood, AppColors.error),
           const SizedBox(height: 16),
-          _buildFoodCounter('Dairy', 'dairy', Icons.icecream, AppColors.accentBlue),
+          _buildFoodCounter('Dairy', 'dairy', Icons.icecream, AppColors.accent),
           const SizedBox(height: 16),
           _buildFoodCounter('Vegetables', 'vegetables', Icons.eco, AppColors.success),
           const SizedBox(height: 16),
@@ -460,7 +654,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.grayLight),
+        border: Border.all(color: AppColors.gray200),
       ),
       child: Row(
         children: [
@@ -481,7 +675,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
               }
             },
             icon: const Icon(Icons.remove_circle_outline),
-            color: AppColors.danger,
+            color: AppColors.error,
           ),
           Text(
             '${foodItems[key]}',
@@ -549,7 +743,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.danger.withOpacity(0.1),
+                color: AppColors.error.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -559,7 +753,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
                   Text(
                     '${_calculateWasteCarbon().toStringAsFixed(2)} kg',
                     style: AppTextStyles.h5.copyWith(
-                      color: AppColors.danger,
+                      color: AppColors.error,
                     ),
                   ),
                 ],
@@ -580,7 +774,7 @@ class _AddCarbonActivityState extends State<AddCarbonActivity>
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.primaryGreen,
+              primary: AppColors.primary,
             ),
           ),
           child: child!,

@@ -1,6 +1,12 @@
 buildscript {
+    repositories {
+        google()        // Google ke libraries ke liye
+        mavenCentral()  // Maven Central dependencies ke liye
+    }
     dependencies {
-        classpath("com.google.gms:google-services:4.4.0")
+        classpath("com.android.tools.build:gradle:7.4.2")
+  // Gradle plugin
+        classpath("com.google.gms:google-services:4.4.0")  // Firebase / Google Services
     }
 }
 
@@ -21,6 +27,7 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+
 subprojects {
     project.evaluationDependsOn(":app")
 }
