@@ -89,107 +89,213 @@ class _ChallengesScreenState extends State<ChallengesScreen>
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverAppBar(
-              expandedHeight: 220,
-              floating: false,
-              pinned: true,
-              backgroundColor: AppColors.primary,
-              flexibleSpace: FlexibleSpaceBar(
+   return Scaffold(
+  backgroundColor: AppColors.background,
+  body: NestedScrollView(
+    headerSliverBuilder: (context, innerBoxIsScrolled) {
+      return [
+        SliverAppBar(
+          expandedHeight: 200, // Increased height
+          floating: false,
+          pinned: true,
+          backgroundColor: AppColors.primary,
+          
+        
+          
+          // FlexibleSpaceBar with proper title positioning
+          flexibleSpace: LayoutBuilder(
+            builder: (context, constraints) {
+              final safeTop = MediaQuery.of(context).padding.top;
+              final expandedHeight = constraints.maxHeight;
+              
+              return FlexibleSpaceBar(
+                collapseMode: CollapseMode.parallax,
+                titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
+                expandedTitleScale: 1.5,
+                title: AnimatedOpacity(
+                  opacity: expandedHeight > 120 ? 0.0 : 1.0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(
+                    'Challenges',
+                    style: AppTextStyles.h4.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
                 background: Container(
                   decoration: const BoxDecoration(
                     gradient: AppColors.primaryGradient,
                   ),
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  child: Stack(
+                    children: [
+                      // Decorative circles
+                      Positioned(
+                        right: -50,
+                        top: -50,
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: -30,
+                        bottom: -30,
+                        child: Container(
+                          width: 150,
+                          height: 150,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                      
+                      // Main title (shows when expanded)
+                      Positioned(
+                        left: 20,
+                        bottom: 70, // Position above tab bar
+                        child: AnimatedOpacity(
+                          opacity: expandedHeight > 120 ? 1.0 : 0.0,
+                          duration: const Duration(milliseconds: 200),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildHeaderStat(
-                                Icons.emoji_events,
-                                '$totalPoints',
-                                'Points',
+                              Text(
+                                'Challenges',
+                                style: AppTextStyles.h1.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withOpacity(0.3),
+                                      offset: const Offset(0, 2),
+                                      blurRadius: 4,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              _buildHeaderStat(
-                                Icons.bolt,
-                                '${activeChallenges.length}',
-                                'Active',
-                              ),
-                              _buildHeaderStat(
-                                Icons.check_circle,
-                                '${completedChallenges.length}',
-                                'Completed',
-                              ),
+                           
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-                title: Text(
-                  'Challenges',
-                  style: AppTextStyles.h4.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+              );
+            },
+          ),
+          
+          // Tab Bar with proper styling
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(50),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                border: Border(
+                  top: BorderSide(
+                    color: Colors.white.withOpacity(0.2),
+                    width: 1,
                   ),
                 ),
               ),
-              bottom: TabBar(
+              child: TabBar(
                 controller: _tabController,
-                indicatorColor: Colors.white,
-                indicatorWeight: 3,
-                tabs: const [
-                  Tab(text: 'Available'),
-                  Tab(text: 'Active'),
-                  Tab(text: 'Completed'),
+                indicator: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                indicatorSize: TabBarIndicatorSize.label,
+                indicatorPadding: const EdgeInsets.all(8),
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white.withOpacity(0.7),
+                labelStyle: AppTextStyles.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                unselectedLabelStyle: AppTextStyles.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                tabs: [
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.grid_view, size: 18),
+                        const SizedBox(width: 6),
+                        const Text('Available'),
+                      ],
+                    ),
+                  ),
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.bolt, size: 18),
+                        const SizedBox(width: 6),
+                        const Text('Active'),
+                      ],
+                    ),
+                  ),
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.check_circle, size: 18),
+                        const SizedBox(width: 6),
+                        const Text('Completed'),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ];
-        },
-        body: TabBarView(
-          controller: _tabController,
-          children: [
-            _buildAvailableChallenges(),
-            _buildActiveChallenges(),
-            _buildCompletedChallenges(),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderStat(IconData icon, String value, String label) {
-    return Column(
+      ];
+    },
+    body: TabBarView(
+      controller: _tabController,
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: Colors.white, size: 28),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: AppTextStyles.h4.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Text(
-          label,
-          style: AppTextStyles.caption.copyWith(color: Colors.white70),
+        _buildAvailableChallenges(),
+        _buildActiveChallenges(),
+        _buildCompletedChallenges(),
+      ],
+    ),
+  ),
+);
+}
+
+  Widget _buildMiniStat(IconData icon, String value, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: Colors.white.withOpacity(0.9), size: 18),
+        const SizedBox(width: 6),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              label,
+              style: AppTextStyles.caption.copyWith(
+                color: Colors.white.withOpacity(0.8),
+                fontSize: 10,
+              ),
+            ),
+          ],
         ),
       ],
     );

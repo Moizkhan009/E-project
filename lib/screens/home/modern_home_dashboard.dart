@@ -68,7 +68,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       print('User ID: $userId');
       
       if (userId != null) {
-        // Try multiple methods to get user data
         await _tryGetUserData(userId);
         await _calculateActiveDays();
         await _calculateTotalCarbon();
@@ -87,7 +86,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
 
   Future<void> _tryGetUserData(String userId) async {
     try {
-      // Method 1: Direct Firestore fetch
       final userDoc = await FirebaseFirestore.instance
           .collection('users')
           .doc(userId)
@@ -110,7 +108,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
 
   Future<void> _createDefaultUser(String userId) async {
     try {
-      // Use FirebaseAuth to get current user info
       final firebaseUser = FirebaseAuth.instance.currentUser;
       if (firebaseUser == null) return;
       
@@ -145,12 +142,10 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
     try {
       print('🔄 Parsing user data...');
       
-      // Parse with safe defaults
       final name = userData['name']?.toString() ?? 'Eco Warrior';
       final email = userData['email']?.toString() ?? '';
       final profileImage = userData['profileImage']?.toString();
       
-      // Parse numbers safely
       double parseDouble(dynamic value) {
         if (value == null) return 0.0;
         if (value is num) return value.toDouble();
@@ -176,7 +171,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       final points = parseInt(userData['totalPoints']);
       final score = parseInt(userData['ecoScore']);
       
-      // Parse achievements
       List<String> achievements = [];
       if (userData['achievements'] is List) {
         achievements = List<String>.from(
@@ -184,7 +178,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
         );
       }
       
-      // Parse dates
       DateTime createdAt;
       try {
         createdAt = DateTime.parse(userData['createdAt'].toString());
@@ -201,7 +194,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
         lastLoginAt = null;
       }
       
-      // Update state
       if (mounted) {
         setState(() {
           currentUser = UserModel(
@@ -247,7 +239,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
     
     print('🔔 Setting up realtime listeners...');
     
-    // User data listener
     _userStreamSubscription = FirebaseFirestore.instance
         .collection('users')
         .doc(userId)
@@ -261,7 +252,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       print('❌ User stream error: $error');
     });
     
-    // Carbon data listener
     _carbonDataSubscription = FirebaseFirestore.instance
         .collection('carbon_data')
         .where('userId', isEqualTo: userId)
@@ -274,7 +264,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       print('❌ Carbon stream error: $error');
     });
     
-    // Challenges listener
     _challengesSubscription = FirebaseFirestore.instance
         .collection('user_challenges')
         .where('userId', isEqualTo: userId)
@@ -374,8 +363,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
           });
         }
         print('🌿 Total carbon calculated: $totalCarbon kg');
-        
-        // Auto-update user document
         _updateUserCarbon(totalCarbon);
       }
     } catch (e) {
@@ -432,15 +419,11 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       
       print('🔄 Syncing user stats...');
       
-      // Calculate points based on carbon saved
       final calculatedPoints = (carbonSaved * 10).toInt();
-      
-      // Calculate eco score (0-100)
       final calculatedEcoScore = carbonSaved > 0 
           ? (100 - (carbonSaved / 10).clamp(0, 100)).toInt()
           : 100;
       
-      // Update user document
       await FirebaseFirestore.instance
           .collection('users')
           .doc(userId)
@@ -452,7 +435,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
             'lastSync': FieldValue.serverTimestamp(),
           });
       
-      // Update local state
       if (mounted) {
         setState(() {
           totalPoints = calculatedPoints;
@@ -496,7 +478,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       setState(() => isLoading = false);
     }
     
-    // Show success message
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Data refreshed successfully!'),
@@ -714,7 +695,7 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                               ],
                             ),
                             child: Icon(
-                              Icons.eco, // Leaf icon
+                              Icons.eco,
                               size: 40,
                               color: AppColors.primary,
                             ),
@@ -816,7 +797,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       backgroundColor: AppColors.surface,
       child: Column(
         children: [
-          // Drawer Header
           Container(
             height: 220,
             decoration: const BoxDecoration(
@@ -884,12 +864,10 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
             ),
           ),
 
-          // Menu Items
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                // Main Sections
                 _buildDrawerSection('MAIN'),
                 _buildDrawerItem(
                   icon: Icons.home,
@@ -965,7 +943,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                   },
                 ),
                 
-                // Support Section
                 _buildDrawerSection('SUPPORT'),
                 _buildDrawerItem(
                   icon: Icons.help_outline,
@@ -1005,17 +982,14 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
             ),
           ),
 
-          // Logout Button - Fixed with proper navigation
           Padding(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () async {
-                  // Close drawer first
                   Navigator.pop(context);
                   
-                  // Show confirmation dialog
                   bool confirm = await showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
@@ -1257,93 +1231,151 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
   Widget _buildStatsGrid() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        childAspectRatio: 1.3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildStatCard(
-            'Carbon Saved',
-            '${carbonSaved.toStringAsFixed(1)} kg',
-            Icons.cloud_outlined,
-            AppColors.primary,
+          Text(
+            'Your Stats',
+            style: AppTextStyles.h4.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          _buildStatCard(
-            'Total Points',
-            '$totalPoints',
-            Icons.stars,
-            AppColors.accentYellow,
-          ),
-          _buildStatCard(
-            'Eco Score',
-            '$ecoScore%',
-            Icons.trending_up,
-            AppColors.accent,
-          ),
-          _buildStatCard(
-            'Challenges',
-            '$challengesCompleted',
-            Icons.emoji_events,
-            AppColors.accentPurple,
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            childAspectRatio: 1.5,
+            children: [
+              _buildModernStatCard(
+                label: 'Carbon Saved',
+                value: '${carbonSaved.toStringAsFixed(1)}',
+                unit: 'kg',
+                icon: Icons.eco_rounded,
+                color: Color(0xFF11998e),
+              ),
+              _buildModernStatCard(
+                label: 'Total Points',
+                value: '$totalPoints',
+                unit: 'pts',
+                icon: Icons.stars_rounded,
+                color: Color(0xFFf093fb),
+              ),
+              _buildModernStatCard(
+                label: 'Eco Score',
+                value: '$ecoScore',
+                unit: '%',
+                icon: Icons.trending_up_rounded,
+                color: Color(0xFF667eea),
+              ),
+              _buildModernStatCard(
+                label: 'Challenges',
+                value: '$challengesCompleted',
+                unit: 'done',
+                icon: Icons.emoji_events_rounded,
+                color: Color(0xFFFFB300),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatCard(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
+  Widget _buildModernStatCard({
+    required String label,
+    required String value,
+    required String unit,
+    required IconData icon,
+    required Color color,
+  }) {
     return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color, color.withOpacity(0.7)],
+          colors: [
+            color.withOpacity(0.1),
+            color.withOpacity(0.05),
+          ],
         ),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: color.withOpacity(0.3),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+            color: AppColors.shadowLight,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon, color: Colors.white, size: 32),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: AppTextStyles.h3.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12),
             ),
-          ],
-        ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 24,
+            ),
+          ),
+          
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Text(
+                      value,
+                      style: AppTextStyles.h3.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                        height: 1,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      unit,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1367,13 +1399,13 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: 1.5,
+            childAspectRatio: 1.3,
             children: [
-              _buildFeatureCard(
-                'Track Carbon',
-                Icons.eco,
-                AppColors.primary,
-                () {
+              _buildModernFeatureCard(
+                title: 'Track Carbon',
+                icon: Icons.eco_rounded,
+                color: Color(0xFF11998e),
+                onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -1382,11 +1414,11 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                   );
                 },
               ),
-              _buildFeatureCard(
-                'Eco Products',
-                Icons.shopping_bag,
-                AppColors.accent,
-                () {
+              _buildModernFeatureCard(
+                title: 'Eco Products',
+                icon: Icons.shopping_bag_rounded,
+                color: Color(0xFF667eea),
+                onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -1395,11 +1427,11 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                   );
                 },
               ),
-              _buildFeatureCard(
-                'Challenges',
-                Icons.emoji_events,
-                AppColors.accentPurple,
-                () {
+              _buildModernFeatureCard(
+                title: 'Challenges',
+                icon: Icons.emoji_events_rounded,
+                color: Color(0xFFFFB300),
+                onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -1408,11 +1440,11 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                   );
                 },
               ),
-              _buildFeatureCard(
-                'My Stats',
-                Icons.bar_chart,
-                AppColors.accentYellow,
-                _showUserStats,
+              _buildModernFeatureCard(
+                title: 'My Stats',
+                icon: Icons.analytics_rounded,
+                color: Color(0xFFf093fb),
+                onTap: _showUserStats,
               ),
             ],
           ),
@@ -1421,24 +1453,32 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
     );
   }
 
-  Widget _buildFeatureCard(
-    String title,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return GestureDetector(
+  Widget _buildModernFeatureCard({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
       child: Container(
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.3)),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color,
+              color.withOpacity(0.8),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.shadowLight,
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: color.withOpacity(0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -1446,20 +1486,27 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
-                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.25),
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: color, size: 32),
+              child: Icon(
+                icon,
+                color: Colors.white,
+                size: 32,
+              ),
             ),
             const SizedBox(height: 12),
             Text(
               title,
-              style: AppTextStyles.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
+              style: AppTextStyles.bodyLarge.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -1467,119 +1514,308 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
     );
   }
 
-  Widget _buildRecentActivity() {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
+ Widget _buildRecentActivity() {
+    return FutureBuilder<QuerySnapshot>(
+      future: FirebaseFirestore.instance
           .collection('carbon_data')
           .where('userId', isEqualTo: FirebaseService.currentUserId)
-          .orderBy('date', descending: true)
-          .limit(3)
-          .snapshots(),
+          .get(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Padding(
-            padding: EdgeInsets.all(20),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
+        print('📊 Recent Activities Query:');
+        print('   Connection State: ${snapshot.connectionState}');
+        print('   Has Data: ${snapshot.hasData}');
+        print('   Data Count: ${snapshot.data?.docs.length ?? 0}');
 
-        final activities = snapshot.data!.docs;
-
-        if (activities.isEmpty) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return Padding(
             padding: const EdgeInsets.all(20),
-            child: Container(
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.eco_outlined,
-                    size: 48,
-                    color: AppColors.gray400,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No activities yet',
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const CarbonTrackerScreen(),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                    ),
-                    child: const Text('Start Tracking'),
-                  ),
-                ],
+            child: Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primary,
               ),
             ),
           );
         }
 
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Recent Activities',
-                    style: AppTextStyles.h4.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const CarbonTrackerScreen(),
-                        ),
-                      );
-                    },
-                    child: const Text('View All'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              ...activities.map((doc) {
-                final data = doc.data() as Map<String, dynamic>;
-                return _buildActivityItem(
-                  data['totalCarbon']?.toString() ?? '0.0',
-                  data['date'] != null
-                      ? DateTime.parse(data['date'])
-                      : DateTime.now(),
-                  data['category']?.toString() ?? 'General',
-                );
-              }).toList(),
-            ],
-          ),
-        );
+        if (snapshot.hasError) {
+          print('❌ Query Error: ${snapshot.error}');
+          return _buildErrorMessage('Error loading activities');
+        }
+
+        // Check if data exists
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return _buildEmptyState();
+        }
+
+        final activities = snapshot.data!.docs;
+        print('✅ Found ${activities.length} activities');
+        
+        // Manually sort by date
+        activities.sort((a, b) {
+          final dateA = (a.data() as Map<String, dynamic>)['date']?.toString() ?? '';
+          final dateB = (b.data() as Map<String, dynamic>)['date']?.toString() ?? '';
+          return dateB.compareTo(dateA); // descending
+        });
+
+        // Take only recent 5
+        final recentActivities = activities.take(5).toList();
+        
+        return _buildActivitiesList(recentActivities);
       },
     );
   }
 
+  Widget _buildErrorMessage(String message) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            Icon(Icons.error_outline, color: AppColors.error, size: 48),
+            SizedBox(height: 16),
+            Text(
+              message,
+              style: AppTextStyles.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                // Open Firebase console to create index
+                // showDialog(
+                //   context: context,
+                //   builder: (context) => AlertDialog(
+                //     title: Text('Create Index'),
+                //     content: Text('Please create Firestore index from the link in console'),
+                //     actions: [
+                //       TextButton(
+                //         onPressed: () => Navigator.pop(context),
+                //         child: Text('OK'),
+                //       ),
+                //     ],
+                //   ),
+                // );
+              },
+              child: Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    print('📭 Building empty state - no activities found');
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Container(
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadowLight,
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.eco_outlined,
+                size: 48,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'No activities yet',
+              style: AppTextStyles.h4.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Start tracking your carbon footprint',
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            Container(
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CarbonTrackerScreen(),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add_circle_outline, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text(
+                      'Start Tracking',
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActivitiesList(List<QueryDocumentSnapshot> activities) {
+    print('🏗️ Building activities list with ${activities.length} items');
+    
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Recent Activities',
+                style: AppTextStyles.h4.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CarbonTrackerScreen(),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.arrow_forward_rounded, size: 18),
+                label: const Text('View All'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...activities.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            print('📄 Processing activity: ${doc.id}');
+            
+            // Safely parse data
+            final carbon = (data['totalCarbon'] ?? 0).toString();
+            final dateStr = data['date']?.toString();
+            
+            DateTime date;
+            try {
+              date = dateStr != null ? DateTime.parse(dateStr) : DateTime.now();
+            } catch (e) {
+              print('📅 Date parse error: $e');
+              date = DateTime.now();
+            }
+            
+            // Determine category
+            String category = 'General';
+            final activitiesData = data['activities'] as Map<String, dynamic>?;
+            
+            if (activitiesData != null) {
+              if (activitiesData['transport'] != null) {
+                final transport = activitiesData['transport'] as Map<String, dynamic>;
+                if (_parseToDouble(transport['distance']) > 0) {
+                  category = 'Transport';
+                }
+              }
+              if (activitiesData['energy'] != null && category == 'General') {
+                final energy = activitiesData['energy'] as Map<String, dynamic>;
+                if (_parseToDouble(energy['electricity']) > 0 || 
+                    _parseToDouble(energy['gas']) > 0) {
+                  category = 'Energy';
+                }
+              }
+              if (activitiesData['food'] != null && category == 'General') {
+                category = 'Food';
+              }
+              if (activitiesData['waste'] != null && category == 'General') {
+                category = 'Waste';
+              }
+            }
+            
+            return _buildActivityItem(
+              carbon,
+              date,
+              category,
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
+
+  double _parseToDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
+  }
+
   Widget _buildActivityItem(String carbon, DateTime date, String category) {
+    final carbonValue = double.tryParse(carbon) ?? 0.0;
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -1599,7 +1835,7 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              Icons.eco,
+              _getCategoryIcon(category),
               color: AppColors.primary,
             ),
           ),
@@ -1609,13 +1845,13 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Carbon Saved',
+                  '$category Activity',
                   style: AppTextStyles.bodyMedium.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  '${date.day}/${date.month}/${date.year} • $category',
+                  '${date.day}/${date.month}/${date.year}',
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -1623,36 +1859,43 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
               ],
             ),
           ),
-          Text(
-            '$carbon kg',
-            style: AppTextStyles.h5.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.bold,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${carbonValue.toStringAsFixed(1)}',
+                style: AppTextStyles.h5.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'kg CO₂',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ],
-      )
+      ),
     );
   }
 
-  void _showComingSoonDialog() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Coming Soon!'),
-          content: const Text('This feature is under development and will be available soon.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
-    );
+  IconData _getCategoryIcon(String category) {
+    switch (category.toLowerCase()) {
+      case 'transport':
+        return Icons.directions_car;
+      case 'energy':
+        return Icons.bolt;
+      case 'food':
+        return Icons.restaurant;
+      case 'waste':
+        return Icons.delete;
+      default:
+        return Icons.eco;
+    }
   }
-
   void _showSettingsDialog() {
     showDialog(
       context: context,
@@ -1678,7 +1921,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                   title: const Text('Edit Profile'),
                   onTap: () {
                     Navigator.pop(context);
-                    // Navigate to profile edit
                   },
                 ),
                 ListTile(
@@ -1686,7 +1928,6 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
                   title: const Text('Privacy & Security'),
                   onTap: () {
                     Navigator.pop(context);
-                    // Navigate to privacy
                   },
                 ),
               ],
@@ -1708,9 +1949,7 @@ class _ModernHomeDashboardState extends State<ModernHomeDashboard> {
       title: Text(title),
       secondary: Icon(icon),
       value: value,
-      onChanged: (bool value) {
-        // Handle setting change
-      },
+      onChanged: (bool value) {},
     );
   }
 }

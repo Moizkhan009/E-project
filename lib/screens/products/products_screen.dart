@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart'; // Add this import
 import '../../constants/colors.dart';
 import '../../constants/text_styles.dart';
 import '../../models/product_model.dart';
@@ -251,7 +252,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product Image
+            // Product Image - UPDATED with CachedNetworkImage
             Container(
               height: 140,
               decoration: BoxDecoration(
@@ -262,13 +263,39 @@ class _ProductsScreenState extends State<ProductsScreen> {
               ),
               child: Stack(
                 children: [
-                  Center(
-                    child: Icon(
-                      Icons.eco,
-                      size: 60,
-                      color: AppColors.primary.withOpacity(0.3),
+                  // Cached Network Image
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
+                    child: CachedNetworkImage(
+                      imageUrl: product.imageUrl,
+                      width: double.infinity,
+                      height: 140,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        color: AppColors.gray200,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        color: AppColors.gray200,
+                        child: Center(
+                          child: Icon(
+                            Icons.eco,
+                            size: 60,
+                            color: AppColors.primary.withOpacity(0.3),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
+                  
+                  // Carbon Saved Badge
                   Positioned(
                     top: 8,
                     right: 8,
@@ -278,7 +305,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.success,
+                        color: AppColors.success.withOpacity(0.9),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -319,6 +346,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      product.category,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const Spacer(),
                     Row(
@@ -422,18 +456,32 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Image Placeholder
+                    // Image - UPDATED with CachedNetworkImage
                     Container(
                       height: 200,
                       decoration: BoxDecoration(
-                        color: AppColors.gray100,
                         borderRadius: BorderRadius.circular(20),
+                        color: AppColors.gray100,
                       ),
-                      child: Center(
-                        child: Icon(
-                          Icons.eco,
-                          size: 80,
-                          color: AppColors.primary,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: CachedNetworkImage(
+                          imageUrl: product.imageUrl,
+                          width: double.infinity,
+                          height: 200,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Center(
+                            child: Icon(
+                              Icons.eco,
+                              size: 80,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ),
                       ),
                     ),

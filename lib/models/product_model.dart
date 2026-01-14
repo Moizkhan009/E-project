@@ -72,6 +72,7 @@ class ProductCategory {
 }
 
 // Sample products for demo
+// Sample products with better image URLs
 class SampleProducts {
   static List<Product> get products => [
     Product(
@@ -80,7 +81,7 @@ class SampleProducts {
       description: 'Stainless steel, BPA-free, keeps drinks cold for 24 hours',
       category: ProductCategory.reusable,
       price: 25.99,
-      imageUrl: 'https://via.placeholder.com/300x300/2ECC71/FFFFFF?text=Water+Bottle',
+      imageUrl: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=387&auto=format&fit=crop', // Updated URL
       certifications: ['BPA-Free', 'Food Safe'],
       carbonSaved: 2.5,
       link: 'https://example.com/water-bottle',
@@ -91,7 +92,7 @@ class SampleProducts {
       description: 'Biodegradable, compostable handle, soft bristles',
       category: ProductCategory.zeroWaste,
       price: 12.99,
-      imageUrl: 'https://via.placeholder.com/300x300/27AE60/FFFFFF?text=Toothbrush',
+      imageUrl: 'https://images.unsplash.com/photo-1592372554345-22ced975691d?q=80&w=387&auto=format&fit=crop', // Optimized URL
       certifications: ['Biodegradable', 'Vegan'],
       carbonSaved: 0.5,
       link: 'https://example.com/toothbrush',
@@ -102,7 +103,7 @@ class SampleProducts {
       description: 'Energy efficient, lasts 25,000 hours, saves 80% energy',
       category: ProductCategory.energyEfficient,
       price: 19.99,
-      imageUrl: 'https://via.placeholder.com/300x300/3498DB/FFFFFF?text=LED+Bulbs',
+      imageUrl: 'https://images.unsplash.com/photo-1485119502162-016e4409beab?q=80&w=387&auto=format&fit=crop', // Optimized URL
       certifications: ['Energy Star', 'CE Certified'],
       carbonSaved: 10.0,
       link: 'https://example.com/led-bulbs',
@@ -113,7 +114,7 @@ class SampleProducts {
       description: 'Fair trade, reusable, machine washable',
       category: ProductCategory.organic,
       price: 15.99,
-      imageUrl: 'https://via.placeholder.com/300x300/F39C12/FFFFFF?text=Tote+Bag',
+      imageUrl: 'https://images.unsplash.com/photo-1594736797933-d1e0467d45a6?q=80&w=387&auto=format&fit=crop', // New URL
       certifications: ['Organic', 'Fair Trade'],
       carbonSaved: 1.0,
       link: 'https://example.com/tote-bag',
@@ -124,7 +125,7 @@ class SampleProducts {
       description: 'Portable, weather-resistant, charges 2 devices',
       category: ProductCategory.energyEfficient,
       price: 39.99,
-      imageUrl: 'https://via.placeholder.com/300x300/E74C3C/FFFFFF?text=Solar+Charger',
+      imageUrl: 'https://images.unsplash.com/photo-1739268984311-b478fccf256e?q=80&w=387&auto=format&fit=crop', // Optimized URL
       certifications: ['CE', 'RoHS'],
       carbonSaved: 5.0,
       link: 'https://example.com/solar-charger',
@@ -135,7 +136,7 @@ class SampleProducts {
       description: 'Replace plastic wrap, washable, reusable up to 1 year',
       category: ProductCategory.zeroWaste,
       price: 18.99,
-      imageUrl: 'https://via.placeholder.com/300x300/9B59B6/FFFFFF?text=Food+Wraps',
+      imageUrl: 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?q=80&w=387&auto=format&fit=crop', // New Unsplash URL
       certifications: ['Organic', 'Compostable'],
       carbonSaved: 1.5,
       link: 'https://example.com/food-wraps',

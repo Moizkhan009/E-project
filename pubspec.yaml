@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+    
 
   # UI & Design
   cupertino_icons: ^1.0.6
